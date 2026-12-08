@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 interface Application {
   id: string;
   empId?: string;
+  pfStatus?: string;
   name: string;
   email: string;
   phone: string;

@@ -2,16 +2,11 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Configure `DATABASE_URL` in `.env` with a connection string for a running PostgreSQL database. Create the database first, then apply its schema and start the development server:
 
 ```bash
+npx prisma migrate deploy
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
@@ -34,3 +29,16 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Deploy with Coolify
+
+This repository includes a Dockerfile for deploying the Next.js app with Coolify. Set the base directory to the directory containing this README and expose container port `3000`.
+
+Create a PostgreSQL database reachable from the application container, and configure these variables in Coolify:
+
+- `DATABASE_URL` with the connection string for your PostgreSQL database
+- `JWT_SECRET` with a long, random secret
+- `ENCRYPTION_KEY` with a unique 32-character key
+- `NEXT_PUBLIC_APP_URL` with the public HTTPS URL. Set it both as a Docker build argument and a runtime environment variable.
+
+Add a persistent volume mount at `/app/uploads` for uploaded files. The container applies Prisma migrations to PostgreSQL before starting Next.js. Keep the encryption key unchanged after storing encrypted data, and back up the database and uploads volume. Run `node scripts/create-tenant.js "Company Name" "admin@example.com" "a-unique-password"` once in the application container to create the first company and administrator.
