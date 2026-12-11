@@ -25,6 +25,9 @@ export async function GET(request: Request) {
 // POST: Create a new lead or return existing one
 export async function POST(request: Request) {
   try {
+    const auth = await verifyAuth(request);
+    if (!auth) return unauthorizedResponse();
+
     const body = await request.json();
     console.log('📥 Create lead request:', body);
     const { name, email, phone, paymentAmount } = body;
@@ -44,6 +47,7 @@ export async function POST(request: Request) {
     // Check if lead already exists
     let lead = await prisma.lead.findFirst({
       where: {
+        ...(auth.companyId ? { companyId: auth.companyId } : {}),
         OR: [{ email: normalizedEmail }, { phone: normalizedPhone }],
       },
     });
@@ -72,7 +76,8 @@ export async function POST(request: Request) {
         phone: normalizedPhone,
         applicationToken: token,
         paymentAmount: paymentAmount ? parseFloat(paymentAmount) : 15000,
-        paymentStatus: 'Pending'
+        paymentStatus: 'Pending',
+        companyId: auth.companyId ?? null,
       },
     });
 

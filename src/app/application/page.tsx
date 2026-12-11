@@ -154,7 +154,9 @@ const ApplicationFormContent = () => {
       }
     } catch (err: any) {
       console.error("Submission failed", err);
-      setMessage("❌ Error submitting application. Please try again.");
+      const errorMessage =
+        err.response?.data?.message || err.message || "Unknown error";
+      setMessage(`❌ Error submitting application: ${errorMessage}`);
     } finally {
       setIsSubmitting(false);
     }

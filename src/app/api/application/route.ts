@@ -109,7 +109,10 @@ export async function POST(request: Request) {
     }
 
     const application = await prisma.application.create({
-      data: data as any,
+      data: {
+        ...data,
+        ...(lead.companyId ? { company: { connect: { id: lead.companyId } } } : {}),
+      } as any,
     });
 
     // Mark lead as submitted

@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 interface Application {
   id: string;
   empId?: string;
+  approved: boolean;
   pfStatus?: string;
   name: string;
   email: string;
@@ -79,6 +80,7 @@ const Employee = () => {
     queryKey: ["applications"],
     queryFn: fetchApplications,
   });
+  const approvedApplications = applications.filter((app) => app.approved);
 
   // ======================================================
   // DELETE EMPLOYEE
@@ -184,13 +186,13 @@ const Employee = () => {
   // EXPORT TO EXCEL
   // ======================================================
   const handleExport = () => {
-    if (!applications || applications.length === 0) {
+    if (approvedApplications.length === 0) {
       alert("No data to export.");
       return;
     }
     
     // Create a simplified version of applications for export
-    const exportData = applications.map(app => ({
+    const exportData = approvedApplications.map(app => ({
       'Employee ID': app.empId || '',
       'Name': app.name || '',
       'Email': app.email || '',
@@ -551,7 +553,7 @@ const Employee = () => {
     </div>
   </div>
 
-      {!isLoading && applications.length > 0 && (
+      {!isLoading && approvedApplications.length > 0 && (
         <div className="overflow-x-auto">
           <table className="table-auto w-full border text-sm">
             <thead className="bg-gray-100">
@@ -567,7 +569,7 @@ const Employee = () => {
             </thead>
 
             <tbody>
-              {applications
+              {approvedApplications
                 .filter((app) => {
                   const s = searchName.toLowerCase();
                   return (
